@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Teoría - Direccionamiento IP</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --azul: #2563eb;
+            --turquesa: #06b6d4;
+            --blanco: #ffffff;
+            --gris: #f1f5f9;
+            --texto: #0f172a;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--azul), var(--turquesa));
+            padding: 40px;
+        }
+
+        .contenedor {
+            background: var(--blanco);
+            max-width: 1000px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            color: var(--texto);
+            margin-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--azul);
+            margin-top: 40px;
+        }
+
+        h3 {
+            color: #0f172a;
+        }
+
+        p, li {
+            color: #334155;
+            line-height: 1.7;
+        }
+
+        .seccion {
+            background: var(--gris);
+            padding: 25px;
+            border-radius: 16px;
+            margin-top: 20px;
+        }
+
+        .ejemplo {
+            background: #e0f2fe;
+            padding: 20px;
+            border-left: 6px solid var(--azul);
+            border-radius: 12px;
+            margin-top: 15px;
+            font-family: monospace;
+        }
+
+        .boton {
+            margin-top: 40px;
+            padding: 14px 30px;
+            border-radius: 14px;
+            border: none;
+            background: linear-gradient(135deg, var(--azul), var(--turquesa));
+            color: white;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 8px;
+        }
+
+            .video-container iframe {
+                position: absolute;
+                top: 0;
+                left: 0;
+                width: 100%;
+                height: 100%;
+            }
+
+    </style>
+</head>
+
+<body>
+    <div class="contenedor">
+
+        <h1>📘 Direccionamiento IP (IPv4)</h1>
+        <p>
+            El direccionamiento IP es uno de los conceptos fundamentales en redes de computadoras.
+            Permite identificar de manera única a cada dispositivo conectado a una red.
+        </p>
+
+        <h2>1️⃣ ¿Qué es una dirección IP?</h2>
+        <div class="seccion">
+            <p>
+                Una <strong>dirección IP</strong> es un identificador numérico asignado a un dispositivo dentro de una red.
+                Funciona de manera similar a una dirección postal: permite saber <strong>de dónde viene</strong> y <strong>a dónde va</strong> la información.
+            </p>
+
+            <p>
+                En IPv4, una dirección IP está formada por <strong>32 bits</strong>, divididos en <strong>4 octetos</strong>:
+            </p>
+
+            <div class="ejemplo">
+                192.168.1.10
+                → 11000000.10101000.00000001.00001010
+            </div>
+
+            <p>
+                Cada octeto puede tener valores entre <strong>0 y 255</strong>.
+            </p>
+        </div>
+
+        <h2>2️⃣ Partes de una dirección IP</h2>
+        <div class="seccion">
+            <p>
+                Una dirección IP se divide en dos partes:
+            </p>
+
+            <ul>
+                <li><strong>Parte de red:</strong> Identifica la red a la que pertenece el dispositivo.</li>
+                <li><strong>Parte de host:</strong> Identifica al dispositivo dentro de esa red.</li>
+            </ul>
+
+            <p>
+                La separación entre red y host la define la <strong>máscara de subred</strong>.
+            </p>
+        </div>
+
+        <h2>3️⃣ Máscara de subred</h2>
+        <div class="seccion">
+            <p>
+                La <strong>máscara de subred</strong> indica cuántos bits pertenecen a la red y cuántos al host.
+            </p>
+
+            <p>Ejemplo de máscara:</p>
+
+            <div class="ejemplo">
+                255.255.255.0
+                → /24
+            </div>
+
+            <p>
+                Esto significa que:
+            </p>
+            <ul>
+                <li>24 bits → red</li>
+                <li>8 bits → host</li>
+            </ul>
+        </div>
+
+        <h2>4️⃣ CIDR</h2>
+        <div class="seccion">
+            <p>
+                CIDR (Classless Inter-Domain Routing) es una notación que indica el número de bits usados para la red.
+            </p>
+
+            <div class="ejemplo">
+                192.168.1.10 /26
+            </div>
+
+            <p>
+                Esto significa:
+            </p>
+            <ul>
+                <li>26 bits para la red</li>
+                <li>6 bits para host</li>
+                <li>2⁶ − 2 = <strong>62 hosts</strong></li>
+            </ul>
+        </div>
+
+        <h2>5️⃣ Clases de direcciones IP</h2>
+        <div class="seccion">
+            <table>
+                <tr><td><strong>Clase A</strong></td><td>1.0.0.0 – 126.255.255.255</td><td>/8</td></tr>
+                <tr><td><strong>Clase B</strong></td><td>128.0.0.0 – 191.255.255.255</td><td>/16</td></tr>
+                <tr><td><strong>Clase C</strong></td><td>192.0.0.0 – 223.255.255.255</td><td>/24</td></tr>
+            </table>
+        </div>
+
+        <h2>6️⃣ Dirección de red y broadcast</h2>
+        <div class="seccion">
+            <ul>
+                <li><strong>Dirección de red:</strong> Identifica a la red. Todos los bits de host en 0.</li>
+                <li><strong>Broadcast:</strong> Envía información a todos los hosts. Todos los bits de host en 1.</li>
+            </ul>
+        </div>
+
+        <h2>7️⃣ Ejemplo resuelto #1</h2>
+        <div class="seccion">
+            <p><strong>IP:</strong> 192.168.10.34 /26</p>
+
+            <div class="ejemplo">
+                Máscara: 255.255.255.192
+                Bloque: 64
+
+                Subredes:
+                0 – 63
+                64 – 127
+                128 – 191
+                192 – 255
+            </div>
+
+            <p>
+                192.168.10.34 pertenece a la subred <strong>0 – 63</strong>
+            </p>
+
+            <ul>
+                <li>Red: 192.168.10.0</li>
+                <li>Broadcast: 192.168.10.63</li>
+                <li>Rango: 192.168.10.1 – 192.168.10.62</li>
+                <li>Hosts: 62</li>
+            </ul>
+        </div>
+
+        <h2>8️⃣ Ejemplo resuelto #2</h2>
+        <div class="seccion">
+            <p><strong>IP:</strong> 172.16.5.200 /20</p>
+
+            <div class="ejemplo">
+                /20 → 255.255.240.0
+                Bloque: 16 (en el tercer octeto)
+            </div>
+
+            <ul>
+                <li>Red: 172.16.0.0</li>
+                <li>Broadcast: 172.16.15.255</li>
+                <li>Rango: 172.16.0.1 – 172.16.15.254</li>
+                <li>Hosts: 4094</li>
+            </ul>
+        </div>
+
+        <h2>9️⃣ Conclusión</h2>
+        <div class="seccion">
+            <p>
+                El direccionamiento IP permite organizar redes, optimizar recursos y garantizar la comunicación correcta
+                entre dispositivos. Dominar estos conceptos es esencial para cualquier profesional en redes.
+            </p>
+        </div>
+
+        <h2>🎥 Video explicativo: Direccionamiento IP</h2>
+        <div class="seccion">
+            <p>
+                En el siguiente video se explica de forma clara y visual el
+                <strong>direccionamiento IP y el uso de máscaras de subred</strong>,
+                reforzando los conceptos vistos en los ejemplos resueltos.
+            </p>
+
+            <div class="ejemplo video-container">
+                <iframe src="https://www.youtube.com/embed/lEKR7WtKzDA"
+                        title="Direccionamiento IP y Subnetting"
+                        frameborder="0"
+                        allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
+                        allowfullscreen>
+                </iframe>
+            </div>
+
+            <p>
+                📌 <strong>Recomendación:</strong> pausa el video y trata de resolver
+                los ejemplos por tu cuenta antes de ver la solución.
+            </p>
+        </div>
+
+
+        <button class="boton" onclick="location.href='index.html'">← Volver al menú</button>
+
+    </div>
+</body>
+</html>

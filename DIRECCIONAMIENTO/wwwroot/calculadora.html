@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Calculadora de Subredes</title>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+        :root {
+            --azul: #2563eb;
+            --turquesa: #06b6d4;
+            --blanco: #ffffff;
+            --gris: #f1f5f9;
+        }
+
+        body {
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--azul), var(--turquesa));
+            padding: 40px;
+        }
+
+        .card {
+            background: var(--blanco);
+            max-width: 900px;
+            margin: auto;
+            padding: 40px;
+            border-radius: 20px;
+        }
+
+        h1 {
+            margin-top: 0;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            margin-bottom: 15px;
+            border-radius: 12px;
+            border: 1px solid #cbd5f5;
+            font-size: 1rem;
+        }
+
+        button {
+            padding: 14px;
+            border-radius: 12px;
+            border: none;
+            background: linear-gradient(135deg, var(--azul), var(--turquesa));
+            color: white;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            margin-top: 5px;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 30px;
+        }
+
+        th, td {
+            padding: 12px;
+            text-align: center;
+        }
+
+        th {
+            background: #e0f2fe;
+        }
+
+        tr:nth-child(even) {
+            background: var(--gris);
+        }
+    </style>
+</head>
+
+<body>
+    <div class="card">
+        <h1>🧮 Calculadora de Subredes</h1>
+
+        <input id="ip" placeholder="IP base (ej. 192.168.1.0)">
+        <input id="cidr" placeholder="Máscara CIDR (ej. /24)">
+        <input id="subredes" placeholder="Cantidad de subredes necesarias">
+
+        <button onclick="calcular()">Calcular Subredes</button>
+
+        <div id="tabla"></div>
+
+        <button onclick="location.href='index.html'">← Volver</button>
+    </div>
+
+    <script>
+        function ipABin(ip) {
+            return ip.split('.').map(o => parseInt(o).toString(2).padStart(8, '0')).join('');
+        }
+
+        function binAIp(bin) {
+            return bin.match(/.{8}/g).map(b => parseInt(b, 2)).join('.');
+        }
+
+        function cidrAMascara(cidr) {
+            let bin = '1'.repeat(cidr).padEnd(32, '0');
+            return binAIp(bin);
+        }
+
+        function calcular() {
+            let ip = document.getElementById("ip").value.trim();
+            let cidr = parseInt(document.getElementById("cidr").value.replace("/", ""));
+            let subredes = parseInt(document.getElementById("subredes").value);
+
+            if (!ip || isNaN(cidr) || isNaN(subredes)) {
+                alert("Complete todos los campos correctamente");
+                return;
+            }
+
+            let bitsSubred = Math.ceil(Math.log2(subredes));
+            let nuevoCidr = cidr + bitsSubred;
+            let hostsPorSubred = Math.pow(2, 32 - nuevoCidr);
+
+            let ipBin = ipABin(ip);
+            let resultado = `
+                <p><strong>Nueva máscara:</strong> ${cidrAMascara(nuevoCidr)} (/${nuevoCidr})</p>
+                <table>
+                    <tr>
+                        <th>Subred</th>
+                        <th>Rango de IP</th>
+                        <th>Broadcast</th>
+                        <th>Máscara</th>
+                    </tr>`;
+
+            for (let i = 0; i < subredes; i++) {
+                let inicio = (parseInt(ipBin, 2) + (hostsPorSubred * i)).toString(2).padStart(32, '0');
+                let fin = (parseInt(inicio, 2) + hostsPorSubred - 1).toString(2).padStart(32, '0');
+
+                let red = binAIp(inicio);
+                let broadcast = binAIp(fin);
+                let rangoInicio = binAIp((parseInt(inicio, 2) + 1).toString(2).padStart(32, '0'));
+                let rangoFin = binAIp((parseInt(fin, 2) - 1).toString(2).padStart(32, '0'));
+
+                resultado += `
+                    <tr>
+                        <td>Subred ${i + 1}</td>
+                        <td>${rangoInicio} - ${rangoFin}</td>
+                        <td>${broadcast}</td>
+                        <td>${cidrAMascara(nuevoCidr)}</td>
+                    </tr>`;
+            }
+
+            resultado += "</table>";
+            document.getElementById("tabla").innerHTML = resultado;
+        }
+    </script>
+
+</body>
+</html>

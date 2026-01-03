@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Práctica IP</title>
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+
+    :root {
+        --azul: #2563eb;
+        --turquesa: #06b6d4;
+        --blanco: #ffffff;
+        --gris: #f1f5f9;
+        --texto: #0f172a;
+    }
+
+    body {
+        margin: 0;
+        font-family: 'Inter', sans-serif;
+        background: linear-gradient(135deg, var(--azul), var(--turquesa));
+        padding: 40px;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+    }
+
+    h1, p, div {
+        width: 100%;
+        max-width: 1100px;
+        background: var(--blanco);
+        margin: 0 !important;
+        box-sizing: border-box;
+    }
+
+    h1 {
+        padding: 40px 40px 10px 40px;
+        border-radius: 22px 22px 0 0;
+        color: var(--texto);
+        font-size: 2.2rem;
+        text-align: left;
+    }
+
+    p {
+        padding: 0px 0px 10px 40px;
+        color: #64748b;
+        text-align: left;
+    }
+
+    div {
+        padding: 0px 40px 0px 40px;
+        border-radius: 0 0 22px 22px;
+        box-shadow: 0 25px 50px rgba(0, 0, 0, 0.2);
+    }
+
+    table {
+        width: 100%;
+        border-collapse: collapse;
+        margin-bottom: 40px;
+        padding-bottom: 10px;
+    }
+
+    th {
+        background: #e0f2fe;
+        color: var(--texto);
+        padding: 15px;
+        font-weight: 600;
+    }
+
+    td {
+        padding: 10px;
+        text-align: center;
+    }
+
+    tr:nth-child(even) {
+        background: var(--gris);
+    }
+
+    input {
+        width: 100%;
+        padding: 10px;
+        border-radius: 12px;
+        border: 1px solid #cbd5f5;
+        font-size: 1rem;
+        box-sizing: border-box;
+        text-align: center;
+    }
+
+    button {
+        display: block;
+        width: 100%;
+        max-width: 1100px;
+        margin-top: 20px;
+        padding: 18px;
+        border-radius: 14px;
+        border: none;
+        background: linear-gradient(135deg, var(--azul), var(--turquesa));
+        color: white;
+        font-size: 1.1rem;
+        font-weight: 600;
+        cursor: pointer;
+    }
+</style>
+</head>
+<body>
+<h1>Práctica de Subnetting</h1>
+<p id="datos"></p>
+<div id="ejercicio"></div>
+<div id="tabla" placeholder="Dirección de red"></div>
+<button onclick="enviar()">Enviar</button>
+
+<script>
+    let ejercicioActual = null;
+    let tablaUsuario = [];
+
+    async function cargarEjercicio() {
+        const res = await fetch("api/direccionamiento");
+        const data = await res.json();
+
+        ejercicioActual = data.ejercicio;
+        sessionStorage.setItem("resultadoCorrecto", data.resultado);
+
+        document.getElementById("datos").innerText =
+            `IP: ${ejercicioActual.ipBase} /${ejercicioActual.cidr} | Subredes: ${ejercicioActual.subredes}`;
+
+        tablaUsuario = [];
+        for (let i = 0; i < ejercicioActual.subredes; i++) {
+            tablaUsuario.push({
+                rango: "",
+                subred: `Subred ${i + 1}`,
+                mascara: "",
+                broadcast: ""
+            });
+        }
+
+        crearTabla();
+    }
+
+    function crearTabla() {
+        let html = `
+            <table border="1" cellpadding="8">
+                <tr>
+                    <th>Rango de IP</th>
+                    <th>Subred</th>
+                    <th>Máscara</th>
+                    <th>Broadcast</th>
+                </tr>`;
+
+                tablaUsuario.forEach((fila, i) => {
+                    html += `
+                <tr>
+                <td>
+                    <input type="text"
+                        onchange="tablaUsuario[${i}].rango = this.value">
+                    </td>
+                    <td>${fila.subred}</td>
+                    <td>
+                    <input type="text"
+                        onchange="tablaUsuario[${i}].mascara = this.value">
+                    </td>
+                    <td>
+                        <input type="text"
+                            onchange="tablaUsuario[${i}].broadcast = this.value">
+                    </td>
+                </tr>`;
+                });
+        html += "</table>";
+
+        document.getElementById("tabla").innerHTML = html;
+    }
+
+    async function enviar() {
+        const resultadoCorrecto = sessionStorage.getItem("resultadoCorrecto");
+        const res = await fetch("api/direccionamiento", {
+            method: "post",
+            headers: { "content-type": "application/json" },
+            body: JSON.stringify({
+                respuesta: JSON.stringify(tablaUsuario),
+                resultado: resultadoCorrecto
+            })
+        });
+
+        const data = await res.json();
+
+        if (data.correcto) {
+            alert("✅ Correcto, ejercicio resuelto");
+            cargarEjercicio();
+        }
+        else {
+            const opcion = confirm("❌ Incorrecto.\n¿Deseas intentar nuevamente?");
+            if (!opcion) {
+                cargarEjercicio();
+            }
+        }
+    }
+
+    cargarEjercicio();
+</script>
+
+<button onclick="location.href='index.html'">← Volver</button>
+</body>
+</html>
